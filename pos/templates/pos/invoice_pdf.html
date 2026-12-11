@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    @page {
+      size: A5;
+      margin: 10mm;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: #0F1E36;
+      background: #FFFFFF;
+      font-size: 11px;
+      line-height: 1.45;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Header */
+    .header {
+      background: #0F1E36;
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #B88B3A;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .logo-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .logo-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .brand-name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+    .brand-tag {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: #E5BE6B;
+      margin-top: 2px;
+    }
+    .meta-right {
+      text-align: right;
+      font-size: 9.5px;
+      color: #CBD5E1;
+    }
+    .meta-right .inv-no {
+      font-size: 11px;
+      font-weight: 800;
+      color: #E5BE6B;
+      letter-spacing: 0.4px;
+    }
+
+    /* Customer Strip */
+    .customer-strip {
+      margin-top: 10px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+    }
+    .customer-strip strong {
+      color: #0F1E36;
+      font-weight: 700;
+    }
+
+    /* Discount Celebration Banner */
+    .savings-card {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FBF6E9 0%, #F5E8C7 100%);
+      border: 1.5px solid #B88B3A;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .savings-badge {
+      font-size: 8.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #8A6420;
+    }
+    .savings-amount {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0F1E36;
+      margin-top: 1px;
+    }
+    .savings-compare {
+      text-align: right;
+      font-size: 10px;
+      font-weight: 700;
+      color: #6B4E16;
+    }
+    .mrp-strike {
+      text-decoration: line-through;
+      opacity: 0.75;
+    }
+
+    /* Product Card */
+    .product-card {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .bag-frame {
+      width: 112px;
+      height: 112px;
+      border-radius: 10px;
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .bag-frame img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+    .product-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .product-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0F1E36;
+    }
+    .product-sub {
+      font-size: 10.5px;
+      color: #475569;
+      margin-top: 3px;
+    }
+    .pill-row {
+      margin-top: 7px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .pill-warranty {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #0F1E36;
+      color: #E5BE6B;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .pill-nowarranty {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: #475569;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .price-grid {
+      margin-top: 9px;
+      padding-top: 7px;
+      border-top: 1px dashed #CBD5E1;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #475569;
+    }
+    .price-grid strong {
+      color: #0F1E36;
+      font-weight: 800;
+    }
+
+    /* Total Box */
+    .total-card {
+      margin-top: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: #0F1E36;
+      color: #FFFFFF;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .total-left .label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #CBD5E1;
+    }
+    .total-left .mode {
+      font-size: 10px;
+      font-weight: 600;
+      color: #E5BE6B;
+      margin-top: 1px;
+    }
+    .total-right {
+      font-size: 18px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    /* Store & Social Footer */
+    .store-footer {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      font-size: 9.5px;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .store-footer a {
+      color: #0F1E36;
+      font-weight: 700;
+      text-decoration: none;
+      border-bottom: 1px solid #B88B3A;
+    }
+    .links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 2px;
+    }
+
+    /* Legal Fine Print */
+    .legal {
+      margin-top: 10px;
+      padding-top: 7px;
+      border-top: 1px solid #E2E8F0;
+      font-size: 8px;
+      line-height: 1.4;
+      color: #64748B;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Brand Header -->
+  <div class="header">
+    <div class="brand-left">
+      {% if logo_data_uri %}
+        <div class="logo-wrap">
+          <img src="{{ logo_data_uri }}" alt="{{ store_name }}" />
+        </div>
+      {% endif %}
+      <div>
+        <div class="brand-name">{{ store_name }}</div>
+        <div class="brand-tag">{{ store_tagline }}</div>
+      </div>
+    </div>
+    <div class="meta-right">
+      <div class="inv-no">{{ invoice.invoice_number }}</div>
+      <div>{{ invoice.created_at|date:"d M Y, h:i A" }}</div>
+    </div>
+  </div>
+
+  <!-- Customer Details -->
+  <div class="customer-strip">
+    <div>Billed To: <strong>{{ invoice.customer.name|default:"Valued Customer" }}</strong></div>
+    <div>Mobile: <strong>{{ invoice.customer.phone }}</strong></div>
+  </div>
+
+  <!-- Celebratory Savings Banner -->
+  {% if invoice.saved_amount > 0 %}
+    <div class="savings-card">
+      <div>
+        <div class="savings-badge">Special Store Savings</div>
+        <div class="savings-amount">You Saved &#8377;{{ invoice.saved_amount }}{% if discount_pct > 0 %} ({{ discount_pct }}% OFF){% endif %}</div>
+      </div>
+      <div class="savings-compare">
+        <div>MRP <span class="mrp-strike">&#8377;{{ invoice.mrp_total }}</span></div>
+        <div>Paid &#8377;{{ invoice.total_amount }}</div>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Product Details -->
+  {% for entry in items_data %}
+    {% with item=entry.obj %}
+    <div class="product-card">
+      {% if entry.bag_data_uri %}
+        <div class="bag-frame">
+          <img src="{{ entry.bag_data_uri }}" alt="Bag" />
+        </div>
+      {% endif %}
+      <div class="product-info">
+        <div class="product-title">{{ item.brand_name|default:"Bag" }} &mdash; {{ item.bag_type|default:"Item" }}</div>
+        <div class="product-sub">Color: <strong>{{ item.color|default:"—" }}</strong></div>
+
+        <div class="pill-row">
+          {% if item.has_warranty %}
+            <span class="pill-warranty">{{ item.warranty_months }} Month{{ item.warranty_months|pluralize }} Warranty</span>
+          {% else %}
+            <span class="pill-nowarranty">No Warranty</span>
+          {% endif %}
+        </div>
+
+        <div class="price-grid">
+          <span>MRP: <strong>&#8377;{{ item.mrp }}</strong></span>
+          <span>Final Price: <strong>&#8377;{{ item.final_price }}</strong></span>
+        </div>
+      </div>
+    </div>
+    {% endwith %}
+  {% endfor %}
+
+  <!-- Total Payable -->
+  <div class="total-card">
+    <div class="total-left">
+      <div class="label">Total Paid</div>
+      <div class="mode">
+        {{ invoice.get_payment_mode_display }}
+        {% if invoice.payment_mode == "SPLIT" %}(Cash &#8377;{{ invoice.cash_paid }} + UPI &#8377;{{ invoice.upi_paid }}){% endif %}
+      </div>
+    </div>
+    <div class="total-right">&#8377;{{ invoice.total_amount }}</div>
+  </div>
+
+  <!-- Store Address, Instagram & Google Business Links -->
+  <div class="store-footer">
+    <div><strong>Store:</strong> {{ store_address }}{% if store_hours %} &middot; {{ store_hours }}{% endif %}</div>
+    <div class="links-row">
+      <span><strong>Instagram:</strong> <a href="{{ store_instagram }}">@bigchoicebags</a></span>
+      <span><strong>Google Maps:</strong> <a href="{{ gbp_link_1 }}">Branch 1</a> &middot; <a href="{{ gbp_link_2 }}">Branch 2</a></span>
+    </div>
+  </div>
+
+  <!-- Legal Fine Print -->
+  <div class="legal">
+    {% if any_warranty %}
+      <strong>Warranty Terms:</strong> Covers manufacturing defects in stitching, zippers, or handles for the stated warranty period from the invoice date. Excludes misuse, cuts, burns, stains, normal wear and tear, or airline/transit mishandling. Original invoice required for service.
+    {% else %}
+      <strong>Terms &amp; Policy:</strong> No warranty applies to non-warranty items. Goods once sold are not eligible for refund; physically or transit-damaged items or items with tampered tags will not be returned or exchanged.
+    {% endif %}
+  </div>
+
+</body>
+</html>

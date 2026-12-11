@@ -1,0 +1,115 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ store_name }} — Receipt Ready</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+  </style>
+</head>
+<body class="bg-[#F4F5F7] text-[#0F1E36] min-h-screen flex items-center justify-center p-4 antialiased">
+  <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="bg-[#0F1E36] text-white px-5 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <img src="{% static 'pos/img/big_choice_logo.png' %}" alt="{{ store_name }}"
+          class="h-9 w-9 rounded-lg bg-white p-0.5 object-contain" />
+        <span class="font-extrabold text-xs tracking-[0.14em] uppercase">{{ store_name }}</span>
+      </div>
+      <span class="text-xs font-bold text-[#D8B263]">{{ invoice.invoice_number }}</span>
+    </div>
+
+    <div class="p-6 text-center space-y-5">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Paid Amount</div>
+        <div class="text-4xl font-extrabold text-[#0F1E36] mt-1">₹{{ invoice.total_amount }}</div>
+        <div class="text-sm font-semibold text-slate-600 mt-1">
+          {{ invoice.customer.name|default:"Customer" }} &middot; {{ invoice.customer.phone }}
+        </div>
+      </div>
+
+      {% with item=invoice.items.first %}
+        {% if item %}
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 flex items-center gap-3.5 text-left">
+            {% if item.bag_image %}
+              <img src="{{ item.bag_image.url }}" alt="Bag" class="w-20 h-20 object-cover rounded-xl border border-slate-200 shrink-0" />
+            {% endif %}
+            <div class="min-w-0">
+              <div class="font-extrabold text-sm text-[#0F1E36] truncate">{{ item.brand_name|default:"Bag" }}</div>
+              <div class="text-xs font-semibold text-slate-600 truncate">{{ item.bag_type }} {% if item.color %}&middot; {{ item.color }}{% endif %}</div>
+              <div class="mt-1.5 inline-block px-2.5 py-0.5 rounded-md text-[11px] font-extrabold {% if item.warranty_months %}bg-[#0F1E36] text-[#D8B263]{% else %}bg-slate-200 text-slate-700{% endif %}">
+                {% if item.warranty_months %}{{ item.warranty_months }} Mo Warranty{% else %}No Warranty{% endif %}
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="space-y-2.5 pt-1">
+        {% if not is_walkin_phone %}
+          <button type="button" onclick="sendDirectPdf()"
+            class="w-full h-14 rounded-2xl bg-[#0F1E36] hover:bg-[#172C4E] active:bg-[#091323] text-white font-extrabold text-base shadow-sm flex items-center justify-center gap-2 transition">
+            <svg class="w-5 h-5 text-[#D8B263]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13" />
+            </svg>
+            <span>Send PDF on WhatsApp</span>
+          </button>
+        {% endif %}
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <a href="{{ pdf_download_url }}" download="{{ invoice.invoice_number }}.pdf"
+            class="h-12 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F1E36] font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 border border-slate-200 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16" />
+            </svg>
+            <span>Download PDF</span>
+          </a>
+
+          <a href="{% url 'billing' %}"
+            class="h-12 rounded-xl bg-[#B88B3A] hover:bg-[#C69845] text-[#0F1E36] font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+            </svg>
+            <span>New Bill</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function sendDirectPdf() {
+      const pdfUrl = "{{ pdf_download_url }}";
+      const fileName = "{{ invoice.invoice_number }}.pdf";
+      const text = "{{ short_note|escapejs }}";
+
+      try {
+        const resp = await fetch(pdfUrl);
+        const blob = await resp.blob();
+        const file = new File([blob], fileName, { type: "application/pdf" });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: fileName,
+            text: text,
+          });
+          return;
+        }
+
+        const dl = document.createElement("a");
+        dl.href = URL.createObjectURL(blob);
+        dl.download = fileName;
+        document.body.appendChild(dl);
+        dl.click();
+        dl.remove();
+      } catch (e) {}
+
+      window.open("{{ wa_url|escapejs }}", "_blank", "noopener");
+    }
+  </script>
+</body>
+</html>

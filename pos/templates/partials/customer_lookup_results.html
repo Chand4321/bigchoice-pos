@@ -1,0 +1,25 @@
+{% if exact_match %}
+  <script>
+    (function () {
+      const phoneEl = document.getElementById("customer-phone");
+      const nameEl = document.getElementById("customer-name");
+      if (phoneEl && !phoneEl.value) phoneEl.value = "{{ exact_match.phone|escapejs }}";
+      if (nameEl && !nameEl.value) nameEl.value = "{{ exact_match.name|escapejs }}";
+    })();
+  </script>
+{% endif %}
+
+{% if matches %}
+  <div class="mt-2 rounded-xl border border-slate-200 bg-slate-50 divide-y divide-slate-200 overflow-hidden">
+    {% for c in matches %}
+      <button
+        type="button"
+        onclick="selectCustomer('{{ c.phone|escapejs }}', '{{ c.name|escapejs }}')"
+        class="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 hover:bg-slate-100 active:bg-slate-200 transition"
+      >
+        <span class="font-bold text-sm text-[#0F1E36] truncate">{{ c.name|default:"Customer" }}</span>
+        <span class="text-xs font-extrabold text-[#8A6420] shrink-0">{{ c.phone }}</span>
+      </button>
+    {% endfor %}
+  </div>
+{% endif %}

@@ -1,0 +1,17 @@
+<label class="block text-xs font-semibold text-slate-500 mb-1">
+  Customer Name {% if name %}<span class="text-emerald-700 font-bold">· Repeat</span>{% endif %}
+</label>
+<div class="flex gap-1.5">
+  <input
+    id="customer-name"
+    type="text"
+    name="customer_name"
+    value="{{ name }}"
+    placeholder="Name"
+    class="w-full text-lg font-medium px-3 py-2.5 rounded-xl border border-slate-300 focus:border-slate-900 focus:outline-none"
+  />
+  <button type="button" onclick="startVoice('customer-name')" aria-label="Speak name"
+    class="px-3 rounded-xl bg-slate-100 active:bg-slate-200 border border-slate-300 font-bold text-base">
+    Mic
+  </button>
+</div>

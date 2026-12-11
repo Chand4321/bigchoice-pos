@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ store_name }} — Returns</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+  </style>
+</head>
+<body class="bg-[#F4F5F7] text-[#0F1E36] min-h-screen pb-10 antialiased">
+  <header class="bg-[#0F1E36] text-white border-b border-[#1D3254] sticky top-0 z-20 shadow-sm">
+    <div class="max-w-xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="{% static 'pos/img/big_choice_logo.png' %}" alt="{{ store_name }}"
+          class="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-white p-1 object-contain shrink-0" />
+        <div class="min-w-0">
+          <div class="font-extrabold text-xs sm:text-sm tracking-[0.12em] uppercase truncate">Return Item</div>
+          <div class="text-[10px] font-semibold tracking-[0.14em] text-[#D8B263] uppercase truncate">{{ store_name }}</div>
+        </div>
+      </div>
+
+      <a href="{% url 'billing' %}"
+        class="h-9 sm:h-10 px-3 sm:px-3.5 rounded-xl bg-[#B88B3A] hover:bg-[#C69845] active:bg-[#9E752D] text-[#0F1E36] font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5 shrink-0 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+        </svg>
+        <span>New Bill</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-xl mx-auto p-3.5 space-y-2.5">
+    {% for inv in invoices %}
+      {% with item=inv.items.first %}
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          {% if item and item.bag_image %}
+            <img src="{{ item.bag_image.url }}" alt="Bag" class="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0" />
+          {% endif %}
+          <div class="min-w-0">
+            <div class="font-extrabold text-sm text-[#0F1E36] truncate">{{ inv.customer.name|default:"Customer" }} &middot; {{ inv.customer.phone }}</div>
+            <div class="text-xs font-semibold text-slate-500 truncate mt-0.5">
+              {{ item.brand_name|default:"Bag" }} {{ item.bag_type }} &middot; {{ inv.invoice_number }}
+            </div>
+            <div class="font-extrabold text-sm text-[#0F1E36] mt-1">₹{{ inv.total_amount }}</div>
+          </div>
+        </div>
+
+        <form method="post" action="{% url 'mark_returned' inv.id %}" class="shrink-0">
+          {% csrf_token %}
+          <button type="submit"
+            class="h-10 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white font-extrabold text-xs uppercase tracking-wider">
+            Return
+          </button>
+        </form>
+      </div>
+      {% endwith %}
+    {% empty %}
+      <div class="bg-white rounded-2xl p-8 border border-slate-200 text-center text-sm font-bold text-slate-400">
+        No paid bills available to return.
+      </div>
+    {% endfor %}
+  </main>
+</body>
+</html>

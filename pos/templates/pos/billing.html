@@ -1,0 +1,530 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ store_name }} — Counter</title>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+  </style>
+</head>
+<body class="bg-[#F4F5F7] text-[#0F1E36] min-h-screen pb-28 antialiased">
+
+<!-- Responsive Branded Header -->
+  <header class="bg-[#0F1E36] text-white border-b border-[#1D3254] sticky top-0 z-30 shadow-sm">
+    <div class="max-w-xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <a href="{% url 'billing' %}" class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div class="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-white p-1 flex items-center justify-center shadow-inner shrink-0">
+          <img src="{% static 'pos/img/big_choice_logo.png' %}" alt="{{ store_name }}" class="h-full w-full object-contain" />
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-xs sm:text-sm tracking-[0.12em] sm:tracking-[0.14em] uppercase leading-none truncate">
+            {{ store_name }}
+          </div>
+          <div class="hidden sm:block text-[10px] font-semibold tracking-[0.16em] text-[#D8B263] uppercase mt-1 truncate">
+            {{ store_tagline }}
+          </div>
+        </div>
+      </a>
+
+      <!-- Action Buttons (Compact on Mobile, Labeled on >= 640px) -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="{% url 'sales_list' %}" title="Sales" aria-label="Sales"
+          class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-white/10 hover:bg-white/15 active:bg-white/20 flex items-center gap-1.5 text-xs font-bold tracking-wide transition">
+          <svg class="w-4 h-4 text-[#D8B263] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          <span class="hidden md:inline">SALES</span>
+        </a>
+
+        <a href="{% url 'customers_list' %}" title="Customers" aria-label="Customers"
+          class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-white/10 hover:bg-white/15 active:bg-white/20 flex items-center gap-1.5 text-xs font-bold tracking-wide transition">
+          <svg class="w-4 h-4 text-[#D8B263] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+</svg>
+          <span class="hidden md:inline">CUSTOMERS</span>
+        </a>
+
+        <a href="{% url 'return_bill' %}" title="Return" aria-label="Return"
+          class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-white/10 hover:bg-white/15 active:bg-white/20 flex items-center gap-1.5 text-xs font-bold tracking-wide transition">
+          <svg class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+          </svg>
+          <span class="hidden md:inline">RETURN</span>
+        </a>
+
+        <a href="{% url 'close_day' %}" title="Close Day" aria-label="Close Day"
+          class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-[#B88B3A] hover:bg-[#C69845] active:bg-[#9E752D] text-[#0F1E36] flex items-center gap-1.5 text-xs font-extrabold tracking-wide transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span class="hidden sm:inline">CLOSE</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-xl mx-auto p-3.5 space-y-3.5">
+    <form id="bill-form" method="post" action="{% url 'create_invoice' %}" enctype="multipart/form-data" class="space-y-3.5">
+      {% csrf_token %}
+
+      <!-- BOX 1: Bag & Tag Capture + Auto Details + Warranty -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-[#0F1E36] text-[#D8B263] text-[11px] font-extrabold flex items-center justify-center">1</span>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#0F1E36]">Product</span>
+          </div>
+          <span id="scan-status" class="text-[11px] font-bold text-[#9E752D] hidden">Reading...</span>
+        </div>
+
+        <div class="p-4 space-y-3.5">
+          <!-- Two Clean Camera Boxes -->
+          <div class="grid grid-cols-2 gap-3">
+            <label class="group cursor-pointer rounded-xl border-2 border-dashed border-slate-300 hover:border-[#0F1E36] bg-slate-50/60 active:bg-slate-100 p-3.5 flex flex-col items-center justify-center text-center transition min-h-[116px]">
+              <div class="w-10 h-10 rounded-xl bg-[#0F1E36] text-white flex items-center justify-center shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <circle cx="12" cy="13" r="3" />
+                </svg>
+              </div>
+              <span class="mt-2 text-xs font-extrabold uppercase tracking-wider text-[#0F1E36]">Bag Photo</span>
+              <input id="bag-photo-input" type="file" name="bag_image" accept="image/*" capture="environment"
+                class="hidden" onchange="handlePhotoChange(this, 'bag-preview')" />
+              <img id="bag-preview" class="mt-2.5 max-h-24 w-full rounded-lg hidden object-cover border border-slate-200" />
+            </label>
+
+            <label class="group cursor-pointer rounded-xl border-2 border-dashed border-[#B88B3A]/60 hover:border-[#B88B3A] bg-[#FBF9F4] active:bg-[#F5EFE0] p-3.5 flex flex-col items-center justify-center text-center transition min-h-[116px]">
+              <div class="w-10 h-10 rounded-xl bg-[#B88B3A] text-[#0F1E36] flex items-center justify-center shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                </svg>
+              </div>
+              <span class="mt-2 text-xs font-extrabold uppercase tracking-wider text-[#0F1E36]">Tag Photo</span>
+              <input id="tag-photo-input" type="file" name="tag_image" accept="image/*" capture="environment"
+                class="hidden" onchange="handlePhotoChange(this, 'tag-preview')" />
+              <img id="tag-preview" class="mt-2.5 max-h-24 w-full rounded-lg hidden object-cover border border-slate-200" />
+            </label>
+          </div>
+
+          <!-- Extracted Spec Fields -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Brand</label>
+              <input id="brand-name" type="text" name="brand_name" placeholder="Brand"
+                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-sm font-bold text-[#0F1E36] focus:border-[#0F1E36] focus:ring-2 focus:ring-[#0F1E36]/10 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Type</label>
+              <input id="bag-type" type="text" name="bag_type" placeholder="Type"
+                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-sm font-bold text-[#0F1E36] focus:border-[#0F1E36] focus:ring-2 focus:ring-[#0F1E36]/10 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Color</label>
+              <input id="bag-color" type="text" name="color" placeholder="Color"
+                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-sm font-bold text-[#0F1E36] focus:border-[#0F1E36] focus:ring-2 focus:ring-[#0F1E36]/10 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Warranty Selector -->
+          <div class="grid grid-cols-12 gap-2.5 items-end pt-0.5">
+            <div class="col-span-7">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Warranty</label>
+              <select id="warranty-select" name="warranty_preset" onchange="toggleCustomWarranty(this.value)"
+                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-sm font-extrabold text-[#0F1E36] focus:border-[#0F1E36] focus:outline-none">
+                <option value="0">No Warranty</option>
+                <option value="1">1 Month</option>
+                <option value="3">3 Months</option>
+                <option value="6">6 Months</option>
+                <option value="12">12 Months</option>
+                <option value="24">24 Months</option>
+                <option value="custom">Custom Months</option>
+              </select>
+            </div>
+            <div id="custom-warranty-wrap" class="col-span-5 hidden">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Months</label>
+              <input id="custom-warranty-months" type="number" name="custom_warranty_months" min="0" max="120"
+                inputmode="numeric" placeholder="0"
+                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-sm font-extrabold text-[#0F1E36] focus:border-[#0F1E36] focus:outline-none" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOX 2: MRP & Final Price -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50/80 border-b border-slate-200/80 flex items-center gap-2">
+          <span class="w-5 h-5 rounded-md bg-[#0F1E36] text-[#D8B263] text-[11px] font-extrabold flex items-center justify-center">2</span>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[#0F1E36]">Price</span>
+        </div>
+
+        <div class="p-4 space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">MRP (₹)</label>
+              <input id="mrp-input" type="number" step="0.01" name="mrp" inputmode="decimal" placeholder="0"
+                oninput="syncPriceFromMrp()"
+                class="w-full h-12 text-lg font-bold px-3.5 rounded-xl border border-slate-300 text-slate-700 focus:border-[#0F1E36] focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-[#0F1E36] mb-1">Final Price (₹)</label>
+              <input id="final-price-input" type="number" step="0.01" name="final_price" inputmode="decimal" placeholder="0"
+                required oninput="recalcSplit()"
+                class="w-full h-12 text-xl font-extrabold px-3.5 rounded-xl border-2 border-[#0F1E36] text-[#0F1E36] bg-[#FBF9F4] focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            {% for amt in quick_prices %}
+            <button type="button" onclick="setFinalPrice({{ amt }})"
+              class="h-9 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-[#0F1E36] active:text-white border border-slate-200 font-extrabold text-xs text-[#0F1E36] transition">
+              ₹{{ amt }}
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <!-- BOX 3: Payment Mode -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50/80 border-b border-slate-200/80 flex items-center gap-2">
+          <span class="w-5 h-5 rounded-md bg-[#0F1E36] text-[#D8B263] text-[11px] font-extrabold flex items-center justify-center">3</span>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[#0F1E36]">Payment</span>
+        </div>
+
+        <div class="p-4 space-y-3">
+          <div class="grid grid-cols-3 gap-2.5">
+            <button type="button" id="btn-CASH" onclick="setPaymentMode('CASH')"
+              class="h-11 rounded-xl font-extrabold text-xs uppercase tracking-wider bg-[#0F1E36] text-white border border-[#0F1E36] flex items-center justify-center gap-1.5 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="2" y="6" width="20" height="12" rx="2" />
+                <circle cx="12" cy="12" r="2" />
+              </svg>
+              <span>Cash</span>
+            </button>
+
+            <button type="button" id="btn-UPI" onclick="setPaymentMode('UPI')"
+              class="h-11 rounded-xl font-extrabold text-xs uppercase tracking-wider bg-slate-100 text-[#0F1E36] border border-slate-200 flex items-center justify-center gap-1.5 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="7" y="2" width="10" height="20" rx="2" />
+                <line x1="12" y1="18" x2="12.01" y2="18" />
+              </svg>
+              <span>UPI</span>
+            </button>
+
+            <button type="button" id="btn-SPLIT" onclick="setPaymentMode('SPLIT')"
+              class="h-11 rounded-xl font-extrabold text-xs uppercase tracking-wider bg-slate-100 text-[#0F1E36] border border-slate-200 flex items-center justify-center gap-1.5 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+              </svg>
+              <span>Split</span>
+            </button>
+          </div>
+          <input type="hidden" name="payment_mode" id="payment-mode-input" value="CASH" />
+
+          <div id="split-box" class="grid grid-cols-2 gap-3 hidden pt-1">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Cash (₹)</label>
+              <input id="cash-input" type="number" step="0.01" name="cash_paid" inputmode="decimal"
+                oninput="autoFillUpi()"
+                class="w-full h-11 text-base font-extrabold px-3 rounded-xl border border-slate-300 text-[#0F1E36]" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">UPI (₹)</label>
+              <input id="upi-input" type="number" step="0.01" name="upi_paid" inputmode="decimal"
+                oninput="autoFillCash()"
+                class="w-full h-11 text-base font-extrabold px-3 rounded-xl border border-slate-300 text-[#0F1E36]" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOX 4: Customer Number & Name (Positioned at Bottom Before Save & Send) -->
+<section class="bg-white rounded-2xl border border-[#0F1E36]/15 shadow-sm overflow-hidden">
+  <div class="px-4 py-2.5 bg-[#0F1E36] text-white flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <span class="w-5 h-5 rounded-md bg-[#B88B3A] text-[#0F1E36] text-[11px] font-extrabold flex items-center justify-center">
+        4
+      </span>
+      <span class="text-xs font-extrabold uppercase tracking-[0.12em]">Customer</span>
+    </div>
+    <span id="no-number-tag"
+      class="hidden px-2.5 py-0.5 rounded-full bg-[#B88B3A]/20 border border-[#D8B263]/50 text-[#E5BE6B] text-[10px] font-extrabold uppercase tracking-wider">
+      Walk-In / Keypad
+    </span>
+  </div>
+
+  <div class="p-4 space-y-3">
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+      <!-- Mobile Number -->
+      <div class="sm:col-span-6">
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="customer-phone" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+            Mobile Number
+          </label>
+          <button type="button" id="btn-no-number" onclick="toggleNoNumber()"
+            class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-[#0F1E36] transition">
+            No Number / Keypad
+          </button>
+        </div>
+
+        <div class="relative">
+          <input
+            id="customer-phone"
+            type="tel"
+            name="phone"
+            inputmode="numeric"
+            maxlength="15"
+            placeholder="98XXXXXXXX"
+            required
+            hx-get="{% url 'lookup_customer' %}"
+            hx-trigger="keyup changed delay:200ms"
+            hx-include="#customer-phone, #customer-name"
+            hx-target="#customer-lookup-results"
+            hx-swap="innerHTML"
+            class="w-full h-12 text-base font-extrabold px-3.5 rounded-xl border border-slate-300 bg-white text-[#0F1E36] placeholder:font-semibold placeholder:text-slate-400 disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 focus:border-[#0F1E36] focus:ring-2 focus:ring-[#0F1E36]/10 focus:outline-none transition"
+          />
+        </div>
+        <input type="hidden" name="no_number" id="no-number-input" value="0" />
+      </div>
+
+      <!-- Customer Name + Voice -->
+      <div class="sm:col-span-6">
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="customer-name" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+            Customer Name
+          </label>
+          <span class="text-[10px] font-semibold text-slate-400">Search or Speak</span>
+        </div>
+
+        <div class="flex gap-2">
+          <input
+            id="customer-name"
+            type="text"
+            name="customer_name"
+            placeholder="Name or search..."
+            hx-get="{% url 'lookup_customer' %}"
+            hx-trigger="keyup changed delay:200ms"
+            hx-include="#customer-phone, #customer-name"
+            hx-target="#customer-lookup-results"
+            hx-swap="innerHTML"
+            class="w-full h-12 text-base font-bold px-3.5 rounded-xl border border-slate-300 bg-white text-[#0F1E36] placeholder:font-medium placeholder:text-slate-400 focus:border-[#0F1E36] focus:ring-2 focus:ring-[#0F1E36]/10 focus:outline-none transition"
+          />
+
+          <button type="button" onclick="startVoice('customer-name')" title="Voice Input" aria-label="Voice Input"
+            class="w-12 h-12 rounded-xl bg-[#FBF9F4] hover:bg-[#F4ECDA] active:bg-[#EBDDBB] border border-[#B88B3A]/45 flex items-center justify-center text-[#0F1E36] shrink-0 transition">
+            <svg class="w-5 h-5 text-[#8A6420]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="customer-lookup-results"></div>
+  </div>
+</section>
+
+      <!-- Fixed Bottom Action Bar -->
+      <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 p-3 z-30 shadow-[0_-4px_16px_rgba(15,30,54,0.06)]">
+        <div class="max-w-xl mx-auto">
+          <button type="submit"
+            class="w-full h-14 rounded-2xl bg-[#0F1E36] hover:bg-[#172C4E] active:bg-[#091323] text-white font-extrabold text-base tracking-wide shadow-md flex items-center justify-center gap-2.5 transition">
+            <span>Save &amp; Send PDF</span>
+            <svg class="w-5 h-5 text-[#D8B263]" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    function toggleNoNumber() {
+      const flagInput = document.getElementById("no-number-input");
+      const phoneInput = document.getElementById("customer-phone");
+      const btn = document.getElementById("btn-no-number");
+      const tag = document.getElementById("no-number-tag");
+      const results = document.getElementById("customer-lookup-results");
+
+      const active = flagInput.value === "1";
+      if (!active) {
+        flagInput.value = "1";
+        phoneInput.value = "";
+        phoneInput.required = false;
+        phoneInput.disabled = true;
+        results.innerHTML = "";
+        tag.classList.remove("hidden");
+        btn.className = "h-9 px-3 rounded-xl border border-[#0F1E36] bg-[#0F1E36] text-white text-xs font-extrabold transition";
+      } else {
+        flagInput.value = "0";
+        phoneInput.disabled = false;
+        phoneInput.required = true;
+        tag.classList.add("hidden");
+        btn.className = "h-9 px-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-[#0F1E36] transition";
+      }
+    }
+    function selectCustomer(phone, name) {
+      document.getElementById("customer-phone").value = phone;
+      document.getElementById("customer-name").value = name;
+      document.getElementById("customer-lookup-results").innerHTML = "";
+
+      function capitalizeWords(str) {
+        return (str || "")
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean)
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(" ");
+      }
+
+      function selectCustomer(phone, name) {
+        document.getElementById("customer-phone").value = phone;
+        document.getElementById("customer-name").value = capitalizeWords(name);
+        document.getElementById("customer-lookup-results").innerHTML = "";
+      }
+          }
+
+    function handlePhotoChange(input, previewId) {
+      const file = input.files[0];
+      if (!file) return;
+      const img = document.getElementById(previewId);
+      img.src = URL.createObjectURL(file);
+      img.classList.remove("hidden");
+      triggerScan();
+    }
+
+    async function compressImage(file, maxWidth = 800) {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, maxWidth / bitmap.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      return await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.78));
+    }
+
+    async function triggerScan() {
+      const bagFile = document.getElementById("bag-photo-input").files[0];
+      const tagFile = document.getElementById("tag-photo-input").files[0];
+      if (!bagFile && !tagFile) return;
+
+      const statusEl = document.getElementById("scan-status");
+      statusEl.textContent = "Reading...";
+      statusEl.classList.remove("hidden");
+
+      const fd = new FormData();
+      const compressedBag = bagFile ? await compressImage(bagFile) : null;
+      const compressedTag = tagFile ? await compressImage(tagFile) : null;
+      if (compressedBag) fd.append("bag_image", compressedBag, "bag.jpg");
+      if (compressedTag) fd.append("tag_image", compressedTag, "tag.jpg");
+
+      try {
+        const res = await fetch("{% url 'scan_bag' %}", {
+          method: "POST",
+          headers: { "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value },
+          body: fd,
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          statusEl.textContent = data.error || "Check details";
+          return;
+        }
+        if (data.brand_name) document.getElementById("brand-name").value = data.brand_name;
+        if (data.bag_type) document.getElementById("bag-type").value = data.bag_type;
+        if (data.color) document.getElementById("bag-color").value = data.color;
+        if (typeof data.suggested_warranty_months === "number") {
+          const sel = document.getElementById("warranty-select");
+          const opt = [...sel.options].find((o) => o.value === String(data.suggested_warranty_months));
+          if (opt) {
+            sel.value = opt.value;
+            toggleCustomWarranty(sel.value);
+          }
+        }
+        if (data.manual_entry) {
+          statusEl.textContent = "Enter manually";
+          statusEl.classList.remove("hidden");
+        } else {
+          statusEl.classList.add("hidden");
+        }
+      } catch (err) {
+        statusEl.textContent = "Enter manually";
+      }
+    }
+
+    function toggleCustomWarranty(val) {
+      document.getElementById("custom-warranty-wrap").classList.toggle("hidden", val !== "custom");
+    }
+
+    function setFinalPrice(val) {
+      document.getElementById("final-price-input").value = val;
+      const mrpEl = document.getElementById("mrp-input");
+      if (!mrpEl.value || Number(mrpEl.value) < val) mrpEl.value = val;
+      recalcSplit();
+    }
+
+    function syncPriceFromMrp() {
+      const mrp = document.getElementById("mrp-input").value;
+      const finalEl = document.getElementById("final-price-input");
+      if (!finalEl.value && mrp) finalEl.value = mrp;
+      recalcSplit();
+    }
+
+    function setPaymentMode(mode) {
+      document.getElementById("payment-mode-input").value = mode;
+      ["CASH", "UPI", "SPLIT"].forEach((m) => {
+        const btn = document.getElementById("btn-" + m);
+        btn.className = m === mode
+          ? "h-11 rounded-xl font-extrabold text-xs uppercase tracking-wider bg-[#0F1E36] text-white border border-[#0F1E36] flex items-center justify-center gap-1.5 transition"
+          : "h-11 rounded-xl font-extrabold text-xs uppercase tracking-wider bg-slate-100 text-[#0F1E36] border border-slate-200 flex items-center justify-center gap-1.5 transition";
+      });
+      document.getElementById("split-box").classList.toggle("hidden", mode !== "SPLIT");
+      recalcSplit();
+    }
+
+    function recalcSplit() {
+      const mode = document.getElementById("payment-mode-input").value;
+      const total = parseFloat(document.getElementById("final-price-input").value || "0");
+      if (mode === "CASH") {
+        document.getElementById("cash-input").value = total ? total.toFixed(2) : "";
+        document.getElementById("upi-input").value = "0.00";
+      } else if (mode === "UPI") {
+        document.getElementById("upi-input").value = total ? total.toFixed(2) : "";
+        document.getElementById("cash-input").value = "0.00";
+      }
+    }
+
+    function autoFillUpi() {
+      const total = parseFloat(document.getElementById("final-price-input").value || "0");
+      const cash = parseFloat(document.getElementById("cash-input").value || "0");
+      document.getElementById("upi-input").value = Math.max(0, total - cash).toFixed(2);
+    }
+
+    function autoFillCash() {
+      const total = parseFloat(document.getElementById("final-price-input").value || "0");
+      const upi = parseFloat(document.getElementById("upi-input").value || "0");
+      document.getElementById("cash-input").value = Math.max(0, total - upi).toFixed(2);
+    }
+
+    function startVoice(inputId) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return;
+      const rec = new SpeechRecognition();
+      rec.lang = "en-IN";
+      rec.onresult = (e) => {
+        document.getElementById(inputId).value = e.results[0][0].transcript;
+      };
+      rec.start();
+    }
+  </script>
+</body>
+</html>
