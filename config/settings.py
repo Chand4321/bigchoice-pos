@@ -130,6 +130,8 @@ ANYMAIL = {
     "RESEND_API_KEY": os.environ.get("RESEND_API_KEY", ""),
 }
 
+
+
 MAILERS = {
     "default": {
         "BACKEND": os.environ.get(
