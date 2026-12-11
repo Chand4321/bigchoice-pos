@@ -127,7 +127,7 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 ANYMAIL = {
-    "RESEND_API_KEY": os.environ.get("RESEND_API_KEY", "re_S5mWHpUi_HSy2bFjQ74orfjeCBM6WPsJf"),
+    "RESEND_API_KEY": os.environ.get("RESEND_API_KEY", ""),
 }
 
 MAILERS = {
